@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Tic-Tac-Toe</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            /* Animated Gradient Background */
+            background: linear-gradient(-45deg, #141e30, #243b55, #0f2027, #203a43);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism Container Styles */
+        #login-container, #game-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px 50px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            transition: all 0.5s ease;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        input[type="password"] {
+            padding: 12px 15px;
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            width: 80%;
+            max-width: 220px;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+        }
+
+        input[type="password"]:focus {
+            border-color: #00e5ff;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+        }
+
+        /* Cool Gradient Buttons */
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 114, 255, 0.6);
+        }
+
+        .logout-btn {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            box-shadow: 0 4px 15px rgba(255, 75, 43, 0.4);
+        }
+        
+        .logout-btn:hover {
+            box-shadow: 0 8px 25px rgba(255, 75, 43, 0.6);
+        }
+
+        #error-msg {
+            color: #ff0055;
+            margin-top: 15px;
+            font-weight: bold;
+            height: 20px;
+            text-shadow: 0 0 5px rgba(255, 0, 85, 0.5);
+        }
+
+        /* Game Screen Styles */
+        #game-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #status {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 25px;
+            height: 35px;
+            color: #fff;
+            text-shadow: 0 0 10px #f1c40f, 0 0 20px #f1c40f;
+            letter-spacing: 1px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .cell {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+            font-weight: 800;
+            cursor: pointer;
+            user-select: none;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        /* Neon Glows for X and O */
+        .cell.x { 
+            color: #00e5ff; 
+            text-shadow: 0 0 15px #00e5ff, 0 0 30px #00e5ff;
+        }
+        .cell.o { 
+            color: #ff0055; 
+            text-shadow: 0 0 15px #ff0055, 0 0 30px #ff0055;
+        }
+
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(255,255,255,0.1);
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-container">
+        <h2>Enter The Arena</h2>
+        <p>Authenticate your identity (Name):</p>
+        <input type="password" id="nameInput" placeholder="Enter name..." onkeypress="handleEnter(event)">
+        <br>
+        <button onclick="checkName()">Access Game</button>
+        <p id="error-msg"></p>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-container">
+        <div id="status">Your turn (X)</div>
+        <div class="board" id="board">
+            <div class="cell" onclick="makeMove(0)"></div>
+            <div class="cell" onclick="makeMove(1)"></div>
+            <div class="cell" onclick="makeMove(2)"></div>
+            <div class="cell" onclick="makeMove(3)"></div>
+            <div class="cell" onclick="makeMove(4)"></div>
+            <div class="cell" onclick="makeMove(5)"></div>
+            <div class="cell" onclick="makeMove(6)"></div>
+            <div class="cell" onclick="makeMove(7)"></div>
+            <div class="cell" onclick="makeMove(8)"></div>
+        </div>
+        <div class="button-group">
+            <button onclick="restartGame()">Restart Match</button>
+            <button class="logout-btn" onclick="logout()">Change Player</button>
+        </div>
+    </div>
+
+    <script>
+        // Custom messages for specific players
+        const playerMessages = {
+            "harshit": { win: "raju he keh de", lose: "raju beta harr gaya" },
+            "divyansh": { win: "manoj hi keh de", lose: "manoj beta har gaya" },
+            "gagnesh": { win: "sonu he keh de", lose: "sonu beta haar gaya" },
+            "nikhil": { win: "ranu he keh de", lose: "ranu beta harr gaya" }
+        };
+
+        let currentPlayerName = "";
+        let boardState = ["", "", "", "", "", "", "", "", ""];
+        let gameActive = false;
+
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+            [0, 4, 8], [2, 4, 6]             // Diagonals
+        ];
+
+        // --- Login Logic ---
+        function handleEnter(event) {
+            if (event.key === "Enter") {
+                checkName();
+            }
+        }
+
+        function checkName() {
+            const inputElement = document.getElementById("nameInput");
+            const rawName = inputElement.value.trim();
+            const name = rawName.toLowerCase();
+            const errorMsg = document.getElementById("error-msg");
+
+            if (playerMessages[name]) {
+                currentPlayerName = name;
+                errorMsg.innerText = ""; // Clear errors
+                document.getElementById("login-container").style.display = "none";
+                document.getElementById("game-container").style.display = "flex";
+                restartGame(); // Ensure fresh board on login
+            } else {
+                errorMsg.innerText = "Invalid Name! Access Denied.";
+                inputElement.value = "";
+            }
+        }
+
+        // --- Logout Logic ---
+        function logout() {
+            currentPlayerName = "";
+            document.getElementById("game-container").style.display = "none";
+            document.getElementById("login-container").style.display = "block"; // Re-show login
+            
+            // Clear input and errors
+            document.getElementById("nameInput").value = "";
+            document.getElementById("error-msg").innerText = "";
+            
+            // Reset board silently in the background
+            restartGame();
+        }
+
+        // --- Game Logic ---
+        function makeMove(cellIndex) {
+            if (boardState[cellIndex] !== "" || !gameActive) return;
+
+            // Player Turn
+            boardState[cellIndex] = "X";
+            updateBoard();
+            
+            if (checkWin("X")) {
+                endGame(true);
+                return;
+            } else if (!boardState.includes("")) {
+                endGame(null); // Draw
+                return;
+            }
+
+            // Computer Turn
+            gameActive = false; // Disable clicks during computer's "thinking" time
+            updateStatus("Computer is calculating...");
+            
+            setTimeout(() => {
+                computerMove();
+            }, 600); // Small delay for realism
+        }
+
+        function computerMove() {
+            let emptyCells = [];
+            for (let i = 0; i < boardState.length; i++) {
+                if (boardState[i] === "") emptyCells.push(i);
+            }
+
+            if (emptyCells.length > 0) {
+                // Pick a random empty cell
+                const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                boardState[randomIndex] = "O";
+                updateBoard();
+
+                if (checkWin("O")) {
+                    endGame(false);
+                } else if (!boardState.includes("")) {
+                    endGame(null); // Draw
+                } else {
+                    gameActive = true;
+                    updateStatus("Your turn (X)");
+                }
+            }
+        }
+
+        function updateBoard() {
+            const cells = document.querySelectorAll(".cell");
+            cells.forEach((cell, index) => {
+                cell.innerText = boardState[index];
+                cell.className = "cell " + (boardState[index] ? boardState[index].toLowerCase() : "");
+            });
+        }
+
+        function checkWin(player) {
+            for (let condition of winConditions) {
+                let [a, b, c] = condition;
+                if (boardState[a] === player && boardState[b] === player && boardState[c] === player) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function endGame(playerWon) {
+            gameActive = false;
+            let msgObj = playerMessages[currentPlayerName];
+
+            if (playerWon === true) {
+                updateStatus(`🏆 ${msgObj.win}!`);
+                document.getElementById("status").style.textShadow = "0 0 15px #00e5ff, 0 0 30px #00e5ff"; // Blue glow for win
+            } else if (playerWon === false) {
+                updateStatus(`💀 ${msgObj.lose}!`);
+                document.getElementById("status").style.textShadow = "0 0 15px #ff0055, 0 0 30px #ff0055"; // Red glow for lose
+            } else {
+                updateStatus("🤝 It's a draw!");
+                document.getElementById("status").style.textShadow = "0 0 10px #f1c40f, 0 0 20px #f1c40f"; // Yellow glow for draw
+            }
+        }
+
+        function updateStatus(message) {
+            const statusEl = document.getElementById("status");
+            statusEl.innerText = message;
+            // Reset text shadow to default yellow unless overridden by endgame
+            statusEl.style.textShadow = "0 0 10px #f1c40f, 0 0 20px #f1c40f"; 
+        }
+
+        function restartGame() {
+            boardState = ["", "", "", "", "", "", "", "", ""];
+            updateBoard();
+            gameActive = true;
+            updateStatus("Your turn (X)");
+        }
+    </script>
+</body>
+</html>
